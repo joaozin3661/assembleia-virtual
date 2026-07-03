@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nova Pauta — Assembleia Virtual</title>
+    <style>
+        body { font-family: -apple-system, "Segoe UI", Arial, sans-serif; background: #f4f5f7; min-height: 100vh; display: flex; align-items: center; justify-content: center; margin: 0; }
+        .card { background: #fff; border-radius: 12px; box-shadow: 0 2px 16px rgba(0,0,0,0.08); padding: 40px; width: 100%; max-width: 460px; }
+        h1 { font-size: 20px; color: #1f2d3d; margin-bottom: 4px; }
+        .subtitle { font-size: 13px; color: #6b7280; margin-bottom: 24px; }
+        label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+        input, textarea { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; margin-bottom: 18px; box-sizing: border-box; font-family: inherit; }
+        button { width: 100%; padding: 11px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+        .links { margin-top: 16px; text-align: center; font-size: 13px; }
+        .links a { color: #2563eb; text-decoration: none; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>Nova Pauta</h1>
+    <p class="subtitle" th:text="${reuniao.titulo}">Reunião</p>
+
+    <form method="post" th:action="@{/admin/reunioes/{id}/pautas(id=${reuniao.id})}" enctype="multipart/form-data">
+        <label for="titulo">Título da Pauta</label>
+        <input type="text" id="titulo" name="titulo" maxlength="200" required autofocus>
+
+        <label for="descricao">Descrição</label>
+        <textarea id="descricao" name="descricao" rows="4"></textarea>
+
+        <label for="anexo">Anexo (PDF/imagem)</label>
+        <input type="file" id="anexo" name="anexo" accept=".pdf,image/*">
+
+        <button type="submit">Salvar Pauta</button>
+    </form>
+    <div class="links"><a th:href="@{/admin/reunioes/{id}(id=${reuniao.id})}">&larr; Cancelar</a></div>
+</div>
+</body>
+</html>

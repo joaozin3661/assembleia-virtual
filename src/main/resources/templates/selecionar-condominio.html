@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Selecionar Condomínio — Assembleia Virtual</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, "Segoe UI", Arial, sans-serif;
+            background: #f4f5f7;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+            padding: 40px;
+            width: 100%;
+            max-width: 480px;
+        }
+        h1 {
+            font-size: 22px;
+            color: #1f2d3d;
+            margin-bottom: 4px;
+            text-align: center;
+        }
+        .subtitle {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 28px;
+            text-align: center;
+        }
+        .condo-option {
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s ease;
+        }
+        .condo-option:hover {
+            border-color: #2563eb;
+            background: #f0f6ff;
+        }
+        .condo-info h2 {
+            font-size: 16px;
+            color: #1f2d3d;
+            margin-bottom: 4px;
+        }
+        .condo-info p {
+            font-size: 13px;
+            color: #6b7280;
+        }
+        button {
+            padding: 10px 16px;
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        button:hover { background: #1d4ed8; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>Selecione o Condomínio</h1>
+    <p class="subtitle">Identificamos que você possui unidades em múltiplos condomínios cadastrados.</p>
+
+    <div th:each="condominio : ${condominios}">
+        <div class="condo-option">
+            <div class="condo-info">
+                <h2 th:text="${condominio.nome}">Residencial Exemplo</h2>
+                <p>
+                    <strong>Suas Unidades: </strong>
+                    <span th:each="v : ${vinculos}"
+                          th:if="${v.unidade.condominio.id == condominio.id}"
+                          th:text="${v.unidade.identificacao} + ' '">
+                    </span>
+                </p>
+            </div>
+            <form method="post" th:action="@{/selecionar-condominio}">
+                <input type="hidden" name="condominioId" th:value="${condominio.id}">
+                <button type="submit">Acessar</button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

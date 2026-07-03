@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-pt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${reuniao.titulo}">Sala da Assembleia</title>
+    <script src="https://meet.jit.si/external_api.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, "Segoe UI", Arial, sans-serif; background: #111827; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+        /* Cabeçalho Escuro */
+        header { background: #1f2937; color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #374151; }
+        header h1 { font-size: 18px; }
+        .btn-sair { background: #ef4444; color: white; padding: 8px 16px; text-decoration: none; border-radius: 6px; font-size: 14px; font-weight: bold; }
+        .btn-sair:hover { background: #dc2626; }
+
+        /* Layout da Sala */
+        .sala-container { display: flex; flex: 1; height: calc(100vh - 60px); }
+
+        /* Área do Vídeo */
+        .video-area { flex: 7; background: #000; position: relative; }
+        #jitsi-container { width: 100%; height: 100%; }
+
+        /* Área de Votação (Lateral) */
+        .votacao-area { flex: 3; background: #f9fafb; border-left: 1px solid #e5e7eb; padding: 24px; overflow-y: auto; display: flex; flex-direction: column; }
+        .pauta-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; margin-bottom: 20px; }
+        .pauta-card h2 { font-size: 16px; color: #111827; margin-bottom: 8px; }
+        .pauta-card p { font-size: 14px; color: #4b5563; margin-bottom: 16px; }
+        .status-badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; margin-bottom: 16px; }
+        .status-badge.ativa { background: #dcfce7; color: #166534; }
+        .status-badge.encerrada { background: #e5e7eb; color: #374151; }
+        .status-badge.anulada { background: #fee2e2; color: #991b1b; }
+        .status-badge.aguardando { background: #fef9c3; color: #854d0e; }
+
+        .cronometro { font-size: 13px; color: #6b7280; margin-bottom: 16px; font-weight: 600; }
+
+        /* Opções de Voto */
+        .opcao-voto { display: block; width: 100%; text-align: left; background: #f3f4f6; border: 2px solid transparent; padding: 12px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; color: #374151; cursor: pointer; margin-bottom: 10px; transition: all 0.2s; }
+        .opcao-voto:hover { background: #e5e7eb; border-color: #d1d5db; }
+        .opcao-voto:focus { outline: none; border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
+
+        .msg { padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; }
+        .msg.ok { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+        .msg.error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+
+        .resultado-linha { margin-bottom: 10px; }
+        .resultado-barra-fundo { background: #f3f4f6; border-radius: 6px; height: 8px; overflow: hidden; margin-top: 4px; }
+        .resultado-barra { background: #2563eb; height: 100%; }
+        .resultado-texto { display: flex; justify-content: space-between; font-size: 13px; color: #374151; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1 th:text="${reuniao.titulo} + ' (' + ${reuniao.condominio.nome} + ')'">Assembleia Ordinária</h1>
+    <a th:href="@{/painel}" class="btn-sair">Sair da Sala</a>
+</header>
+
+<div class="sala-container">
+    <div class="video-area">
+        <div id="jitsi-container"></div>
+    </div>
+
+    <div class="votacao-area">
+        <div th:if="${sucesso}" class="msg ok" th:text="${sucesso}"></div>
+        <div th:if="${erro}" class="msg error" th:text="${erro}"></div>
+
+        <div th:if="${pauta != null}" class="pauta-card">
+            <span class="status-badge"
+                  th:if="${votacao != null}"
+                  th:classappend="${#strings.toLowerCase(votacao.status)}"
+                  th:text="${votacao.status}">STATUS</span>
+
+            <h2 th:text="${pauta.titulo}">Título da Pauta</h2>
+            <p th:text="${pauta.descricao}">Descrição detalhada da pauta em discussão.</p>
+
+            <hr style="border: 0; border-top: 1px solid #e5e7eb; margin: 16px 0;">
+
+            <!-- Votação ativa: ainda não votou -->
+            <div th:if="${votacao != null and votacao.aceitaVotos() and !jaVotou}">
+                <p class="cronometro" id="cronometro" th:attr="data-segundos=${votacao.segundosRestantes}">
+                    Tempo restante: --:--
+                </p>
+                <p style="font-size: 12px; color: #6b7280; margin-bottom: 12px; font-weight: bold;">ESCOLHA A SUA OPÇÃO:</p>
+
+                <form th:each="opcao : ${votacao.opcoes}" method="post" th:action="@{/votacao/votar}" style="margin:0;">
+                    <input type="hidden" name="votacaoId" th:value="${votacao.id}">
+                    <input type="hidden" name="opcaoId" th:value="${opcao.id}">
+                    <input type="hidden" name="reuniaoId" th:value="${reuniao.id}">
+                    <button type="submit" class="opcao-voto" th:text="${opcao.texto}">Opção</button>
+                </form>
+            </div>
+
+            <!-- Já votou, votação ainda ativa -->
+            <div th:if="${votacao != null and votacao.aceitaVotos() and jaVotou}">
+                <p style="color: #166534; font-size: 14px; text-align: center; margin-top: 10px;">
+                    ✓ O seu voto foi registado. Aguarde o encerramento para ver o resultado.
+                </p>
+            </div>
+
+            <!-- Votação aguardando início -->
+            <div th:if="${votacao != null and votacao.status.name() == 'AGUARDANDO'}">
+                <p style="color: #9ca3af; font-size: 14px; text-align: center; margin-top: 20px;">
+                    A votação ainda não foi iniciada pelo administrador.
+                </p>
+            </div>
+
+            <!-- Encerrada ou anulada: mostra resultado -->
+            <div th:if="${resultado != null}" th:with="totalPeso=${#aggregates.sum(resultado.![pesoTotal])}">
+                <p th:if="${votacao.status.name() == 'ANULADA'}" style="color:#991b1b; font-size:13px; margin-bottom:12px;">
+                    Votação anulada. Motivo: <span th:text="${votacao.motivoAnulacao}"></span>
+                </p>
+                <div class="resultado-linha" th:each="r : ${resultado}">
+                    <div class="resultado-texto">
+                        <span th:text="${r.opcao.texto}">Opção</span>
+                        <span th:text="${r.pesoTotal} + ' pts (' + ${r.quantidadeVotos} + ' votos)'"></span>
+                    </div>
+                    <div class="resultado-barra-fundo">
+                        <div class="resultado-barra"
+                             th:style="'width:' + (${totalPeso > 0} ? (${r.pesoTotal} * 100.0 / ${totalPeso}) : 0) + '%'"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${votacao == null}">
+                <p style="color: #9ca3af; font-size: 14px; text-align: center; margin-top: 20px;">
+                    Nenhuma votação configurada para esta pauta.
+                </p>
+            </div>
+        </div>
+
+        <div th:if="${pauta == null}">
+            <p style="color: #6b7280; font-size: 14px; text-align: center; margin-top: 40px;">
+                Aguarde as orientações do administrador.
+            </p>
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    /* Obtém as variáveis injetadas pelo Spring Boot */
+    const nomeSala = /*[[${reuniao.jitsiRoom}]]*/ 'sala-padrao';
+    const nomeUtilizador = /*[[${usuario.nome}]]*/ 'Participante';
+
+    const domain = 'meet.jit.si';
+    const options = {
+        roomName: 'av_' + nomeSala, /* Prefixo para evitar salas homónimas no Jitsi público */
+        width: '100%',
+        height: '100%',
+        parentNode: document.querySelector('#jitsi-container'),
+        userInfo: {
+            displayName: nomeUtilizador
+        },
+        configOverwrite: {
+            prejoinPageEnabled: false, /* Pula a tela inicial do Jitsi de testar o microfone */
+            startWithAudioMuted: true,
+            startWithVideoMuted: true
+        },
+        interfaceConfigOverwrite: {
+            HIDE_INVITE_MORE_HEADER: true /* Esconde o botão de convidar externos */
+        }
+    };
+
+    const api = new JitsiMeetExternalAPI(domain, options);
+
+    /* Cronômetro regressivo: decresce no cliente e recarrega a página quando zera
+       (para refletir o encerramento e exibir o resultado, ou liberar o próximo passo do admin). */
+    const elCronometro = document.getElementById('cronometro');
+    if (elCronometro) {
+        let restante = parseInt(elCronometro.getAttribute('data-segundos'), 10);
+
+        function formatar(segundos) {
+            const m = Math.floor(segundos / 60).toString().padStart(2, '0');
+            const s = (segundos % 60).toString().padStart(2, '0');
+            return m + ':' + s;
+        }
+
+        elCronometro.textContent = 'Tempo restante: ' + formatar(restante);
+
+        const intervalo = setInterval(function () {
+            restante -= 1;
+            if (restante <= 0) {
+                clearInterval(intervalo);
+                window.location.reload();
+                return;
+            }
+            elCronometro.textContent = 'Tempo restante: ' + formatar(restante);
+        }, 1000);
+    }
+</script>
+</body>
+</html>

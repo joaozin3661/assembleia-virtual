@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestão de Procuradores — Assembleia Virtual</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, "Segoe UI", Arial, sans-serif; background: #f4f5f7; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px;}
+        .card { background: #ffffff; border-radius: 12px; box-shadow: 0 2px 16px rgba(0,0,0,0.08); padding: 40px; width: 100%; max-width: 500px; }
+        h1 { font-size: 22px; color: #1f2d3d; margin-bottom: 8px; }
+        .subtitle { font-size: 14px; color: #6b7280; margin-bottom: 24px; line-height: 1.5; }
+        label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; margin-top: 16px; }
+        /* Removi o input[type=file] daqui */
+        select, input[type=email] { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; background-color: #fff; }
+        select:focus, input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+        .btn-group { display: flex; gap: 12px; margin-top: 24px; }
+        button { flex: 1; padding: 11px; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+        .btn-primary { background: #2563eb; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-secondary { background: #e5e7eb; color: #374151; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; }
+        .btn-secondary:hover { background: #d1d5db; }
+        .msg { padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 18px; }
+        .msg.error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+        .msg.success { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+        .info-vigencia { font-size: 12px; color: #9ca3af; margin-top: 8px; display: block; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>Gestão de Procuradores</h1>
+    <p class="subtitle">Delegue o poder de voto da sua unidade para outra pessoa de forma temporária e segura.</p>
+
+    <div th:if="${sucesso}" class="msg success" th:text="${sucesso}"></div>
+    <div th:if="${erro}" class="msg error" th:text="${erro}"></div>
+
+    <form method="post" th:action="@{/procuradores/delegar}">
+
+        <label for="unidadeId">Sua Unidade *</label>
+        <select id="unidadeId" name="unidadeId" required>
+            <option value="">Selecione a unidade...</option>
+            <option th:each="vinculo : ${vinculos}"
+                    th:value="${vinculo.unidade.id}"
+                    th:text="${vinculo.unidade.condominio.nome} + ' - ' + ${vinculo.unidade.identificacao}">
+            </option>
+        </select>
+
+        <label for="reuniaoId">Reunião *</label>
+        <select id="reuniaoId" name="reuniaoId" required>
+            <option value="">Selecione a assembleia...</option>
+            <option th:each="reuniao : ${reunioes}"
+                    th:value="${reuniao.id}"
+                    th:text="${reuniao.titulo}">
+            </option>
+        </select>
+        <span class="info-vigencia">A delegação é válida apenas para a reunião selecionada (temporária).</span>
+
+        <label for="emailProcurador">E-mail do Procurador *</label>
+        <input type="email" id="emailProcurador" name="emailProcurador" placeholder="exemplo@email.com" required>
+
+        <div class="btn-group">
+            <a th:href="@{/painel}" class="btn-secondary">Cancelar [cite: 26]</a>
+            <button type="submit" class="btn-primary">Delegar Voto [cite: 26]</button>
+        </div>
+    </form>
+</div>
+</body>
+</html>

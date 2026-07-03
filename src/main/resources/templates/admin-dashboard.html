@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Painel Administrativo — Assembleia Virtual</title>
+    <style>
+        body { font-family: -apple-system, "Segoe UI", Arial, sans-serif; background: #f4f5f7; margin: 0; }
+        header { background: #1f2d3d; color: #fff; padding: 16px 32px; display: flex; justify-content: space-between; align-items: center; }
+        header a { color: #93c5fd; text-decoration: none; font-size: 14px; }
+        main { padding: 40px; max-width: 900px; margin: 0 auto; }
+        h1 { color: #1f2d3d; }
+        section { background: #fff; border-radius: 12px; padding: 24px; margin-top: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        section h2 { margin-top: 0; font-size: 16px; color: #374151; }
+        .item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+        .item:last-child { border-bottom: none; }
+        .item a { color: #2563eb; text-decoration: none; font-weight: 600; }
+        .btn { display: inline-block; background: #2563eb; color: #fff; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 600; margin-top: 12px; }
+        .msg { padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 18px; background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+        .muted { color: #9ca3af; font-size: 13px; }
+    </style>
+</head>
+<body>
+<header>
+    <strong>Painel Administrativo</strong>
+    <a th:href="@{/painel}">&larr; Voltar ao painel</a>
+</header>
+<main>
+    <div th:if="${sucesso}" class="msg" th:text="${sucesso}"></div>
+
+    <h1>Gestão de Condomínios e Reuniões</h1>
+
+    <section>
+        <h2>Condomínios</h2>
+        <div th:if="${#lists.isEmpty(condominios)}" class="muted">Nenhum condomínio cadastrado.</div>
+        <div class="item" th:each="c : ${condominios}">
+            <span th:text="${c.nome}">Nome</span>
+        </div>
+        <a class="btn" th:href="@{/admin/condominios/novo}">+ Novo Condomínio</a>
+    </section>
+
+    <section>
+        <h2>Reuniões</h2>
+        <div th:if="${#lists.isEmpty(reunioes)}" class="muted">Nenhuma reunião cadastrada.</div>
+        <div class="item" th:each="r : ${reunioes}">
+            <a th:href="@{/admin/reunioes/{id}(id=${r.id})}" th:text="${r.titulo} + ' — ' + ${r.condominio.nome}">Reunião</a>
+            <span class="muted" th:text="${#temporals.format(r.dataHora, 'dd/MM/yyyy HH:mm')}">data</span>
+        </div>
+        <a class="btn" th:href="@{/admin/reunioes/novo}">+ Nova Reunião</a>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Painel — Assembleia Virtual</title>
+    <style>
+        body { font-family: -apple-system, "Segoe UI", Arial, sans-serif; background: #f4f5f7; margin: 0; }
+        header {
+            background: #1f2d3d; color: #fff; padding: 16px 32px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        header form { margin: 0; }
+        header button {
+            background: transparent; border: 1px solid #4b5563; color: #fff;
+            padding: 6px 14px; border-radius: 6px; cursor: pointer;
+        }
+        main { padding: 40px; }
+        h1 { color: #1f2d3d; }
+        .badge {
+            display: inline-block; background: #dbeafe; color: #1e40af;
+            padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div>
+        <strong>Assembleia Virtual</strong>
+        <span th:if="${session.condominioAtivo}"
+              th:text="' — ' + ${session.condominioAtivo.nome}"
+              style="color: #9ca3af; font-size: 14px;">
+        </span>
+    </div>
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Sair</button>
+    </form>
+</header>
+    <main>
+        <h1>Bem-vindo!</h1>
+        <p>
+            Você está logado como
+            <span sec:authentication="name">usuario@exemplo.com</span>
+            — papel:
+            <span class="badge" sec:authentication="authorities">ROLE_ADMIN</span>
+        </p>
+        <p style="margin-top:20px;color:#6b7280;">
+            Este é um painel temporário. As próximas telas (reuniões, pautas, votação) virão aqui.
+        </p>
+        <p sec:authorize="hasRole('ADMIN')" style="margin-top:20px;">
+            <a th:href="@{/admin}" style="color:#2563eb;font-weight:600;text-decoration:none;">Ir para o Painel Administrativo &rarr;</a>
+        </p>
+    </main>
+</body>
+</html>

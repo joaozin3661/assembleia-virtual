@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Configurar Votação — Assembleia Virtual</title>
+    <style>
+        body { font-family: -apple-system, "Segoe UI", Arial, sans-serif; background: #f4f5f7; min-height: 100vh; display: flex; align-items: center; justify-content: center; margin: 0; padding: 24px; }
+        .card { background: #fff; border-radius: 12px; box-shadow: 0 2px 16px rgba(0,0,0,0.08); padding: 40px; width: 100%; max-width: 480px; }
+        h1 { font-size: 20px; color: #1f2d3d; margin-bottom: 4px; }
+        .subtitle { font-size: 13px; color: #6b7280; margin-bottom: 24px; }
+        label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+        input, select { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; margin-bottom: 18px; box-sizing: border-box; }
+        .opcao-row { display: flex; gap: 8px; margin-bottom: 8px; }
+        .opcao-row input { margin-bottom: 0; }
+        .opcao-row button { background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 6px; padding: 0 10px; cursor: pointer; }
+        #add-opcao { background: #f3f4f6; border: 1px solid #d1d5db; color: #374151; padding: 8px; border-radius: 6px; cursor: pointer; width: 100%; margin-bottom: 18px; font-size: 13px; }
+        .buttons { display: flex; gap: 10px; }
+        button[type=submit] { flex: 1; padding: 11px; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+        .btn-salvar { background: #4b5563; }
+        .btn-iniciar { background: #2563eb; }
+        .links { margin-top: 16px; text-align: center; font-size: 13px; }
+        .links a { color: #2563eb; text-decoration: none; }
+        .msg.error { padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 18px; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>Configurar Votação</h1>
+    <p class="subtitle" th:text="${pauta.titulo}">Pauta</p>
+
+    <div th:if="${erro}" class="msg error" th:text="${erro}"></div>
+
+    <form id="form-votacao" method="post" th:action="@{/admin/pautas/{id}/votacao(id=${pauta.id})}">
+        <label for="tipoResposta">Tipo de Resposta</label>
+        <select id="tipoResposta" name="tipoResposta" onchange="atualizarOpcoes()">
+            <option value="SIM_NAO_ABSTENCAO">Sim / Não / Abstenção</option>
+            <option value="MULTIPLA_ESCOLHA">Múltipla escolha</option>
+            <option value="ELEICAO_NOMES">Eleição de nomes</option>
+        </select>
+
+        <label for="visibilidade">Visibilidade</label>
+        <select id="visibilidade" name="visibilidade">
+            <option value="ABERTA">Aberta (nominal)</option>
+            <option value="FECHADA">Fechada (sigilosa)</option>
+        </select>
+
+        <label for="duracaoMin">Tempo da Votação (minutos)</label>
+        <input type="number" id="duracaoMin" name="duracaoMin" min="1" value="5" required>
+
+        <div id="opcoes-container">
+            <label>Opções de Voto</label>
+            <div class="opcao-row">
+                <input type="text" name="opcoes" placeholder="Opção 1">
+                <button type="button" onclick="removerOpcao(this)">✕</button>
+            </div>
+            <div class="opcao-row">
+                <input type="text" name="opcoes" placeholder="Opção 2">
+                <button type="button" onclick="removerOpcao(this)">✕</button>
+            </div>
+        </div>
+        <button type="button" id="add-opcao" onclick="adicionarOpcao()">+ Adicionar opção</button>
+
+        <input type="hidden" id="acao" name="acao" value="salvar">
+        <div class="buttons">
+            <button type="submit" class="btn-salvar" onclick="document.getElementById('acao').value='salvar'">Salvar Votação</button>
+            <button type="submit" class="btn-iniciar" onclick="document.getElementById('acao').value='iniciar'">Iniciar</button>
+        </div>
+    </form>
+    <div class="links"><a th:href="@{/admin/reunioes/{id}(id=${pauta.reuniao.id})}">&larr; Cancelar</a></div>
+</div>
+
+<script>
+    function adicionarOpcao() {
+        const container = document.getElementById('opcoes-container');
+        const row = document.createElement('div');
+        row.className = 'opcao-row';
+        row.innerHTML = '<input type="text" name="opcoes" placeholder="Nova opção"> <button type="button" onclick="removerOpcao(this)">✕</button>';
+        container.appendChild(row);
+    }
+
+    function removerOpcao(botao) {
+        botao.parentElement.remove();
+    }
+
+    function atualizarOpcoes() {
+        const tipo = document.getElementById('tipoResposta').value;
+        const container = document.getElementById('opcoes-container');
+        const addBtn = document.getElementById('add-opcao');
+        const mostrar = tipo !== 'SIM_NAO_ABSTENCAO';
+        container.style.display = mostrar ? 'block' : 'none';
+        addBtn.style.display = mostrar ? 'block' : 'none';
+    }
+
+    atualizarOpcoes();
+</script>
+</body>
+</html>
