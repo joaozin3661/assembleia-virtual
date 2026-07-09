@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Recuperar senha — Assembleia Virtual</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, "Segoe UI", Arial, sans-serif;
+            background: #f4f5f7;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+            padding: 40px;
+            width: 100%;
+            max-width: 380px;
+        }
+        h1 {
+            font-size: 22px;
+            color: #1f2d3d;
+            margin-bottom: 4px;
+        }
+        .subtitle {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 28px;
+        }
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            margin-bottom: 18px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        button:hover { background: #1d4ed8; }
+        .links {
+            margin-top: 16px;
+            text-align: center;
+            font-size: 13px;
+        }
+        .links a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+        .msg {
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+        .msg.success {
+            background: #f0fdf4;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Recuperar senha</h1>
+        <p class="subtitle">Informe o e-mail cadastrado</p>
+
+        <div th:if="${enviado}" class="msg success">
+            Se este e-mail estiver cadastrado, você receberá as instruções em breve.
+        </div>
+
+        <form method="post" th:action="@{/recuperar-senha}" th:unless="${enviado}">
+            <label for="email">E-mail</label>
+            <input type="email" id="email" name="email" required autofocus>
+
+            <button type="submit">Enviar</button>
+        </form>
+
+        <div class="links">
+            <a th:href="@{/login}">Voltar para o login</a>
+        </div>
+    </div>
+</body>
+</html>

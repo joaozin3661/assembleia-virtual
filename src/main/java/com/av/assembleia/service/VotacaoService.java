@@ -17,15 +17,17 @@ public class VotacaoService {
     private final VotoRepository votoRepository;
     private final UsuarioRepository usuarioRepository;
     private final ProcuracaoRepository procuracaoRepository;
+    private final PresencaRepository presencaRepository;
 
     public VotacaoService(VotacaoRepository votacaoRepository, OpcaoVotoRepository opcaoVotoRepository,
                           VotoRepository votoRepository, UsuarioRepository usuarioRepository,
-                          ProcuracaoRepository procuracaoRepository) {
+                          ProcuracaoRepository procuracaoRepository, PresencaRepository presencaRepository) {
         this.votacaoRepository = votacaoRepository;
         this.opcaoVotoRepository = opcaoVotoRepository;
         this.votoRepository = votoRepository;
         this.usuarioRepository = usuarioRepository;
         this.procuracaoRepository = procuracaoRepository;
+        this.presencaRepository = presencaRepository;
     }
 
     @Transactional
@@ -44,6 +46,17 @@ public class VotacaoService {
 
         if (votoRepository.existsByVotacaoIdAndUsuarioId(votacaoId, usuario.getId())) {
             throw new RuntimeException("Já registou o seu voto nesta pauta.");
+        }
+
+        // 2.1 Exige presença ativa na sala (RF2: "restringir a votação a usuários presentes
+        // na sala durante o tempo estipulado"). Sem isso, um link direto para /votacao/votar
+        // bypassaria a sala e deixaria votar sem nunca ter entrado na reunião.
+        Long reuniaoId = votacao.getPauta().getReuniao().getId();
+        boolean presenteNaSala = presencaRepository
+                .findFirstByReuniaoIdAndUsuarioIdAndSaidaIsNull(reuniaoId, usuario.getId())
+                .isPresent();
+        if (!presenteNaSala) {
+            throw new RuntimeException("Você precisa estar presente na sala da reunião para votar.");
         }
 
         OpcaoVoto opcao = opcaoVotoRepository.findById(opcaoId)

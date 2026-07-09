@@ -34,23 +34,12 @@ public class DataSeeder {
 
                 // 2. Cria a Reunião ÚNICA para o Residencial das Flores
                 Reuniao reuniao = new Reuniao(c1, "Assembleia Ordinária 06/2026", LocalDateTime.now().plusDays(5), "sala-jitsi-flores-123");
-
-                Pauta pauta = new Pauta(reuniao, "Aprovar contratação de empresa de jardinagem?", "Discussão sobre o orçamento de R$ 2.000 mensais para manutenção do jardim.");
-                Votacao votacao = new Votacao(pauta, TipoResposta.SIM_NAO_ABSTENCAO, Visibilidade.ABERTA, 120);
-                votacao.iniciar(); // ATIVA
-
-                votacao.getOpcoes().add(new OpcaoVoto(votacao, "Sim, aprovar o orçamento", 1));
-                votacao.getOpcoes().add(new OpcaoVoto(votacao, "Não, buscar opções mais baratas", 2));
-                votacao.getOpcoes().add(new OpcaoVoto(votacao, "Abster-me da decisão", 3));
-
-                pauta.setVotacao(votacao);
-                reuniao.getPautas().add(pauta);
                 reuniaoRepository.save(reuniao); // Salva a reunião com tudo dentro
 
                 // 3. Cria as Unidades
                 Unidade apto101 = unidadeRepository.save(new Unidade(c1, "Apto 101", 1));
                 Unidade apto102 = unidadeRepository.save(new Unidade(c1, "Apto 102", 1));
-                Unidade apto103 = unidadeRepository.save(new Unidade(c1, "Apto 103", 1)); // Para o Inácio
+                Unidade apto103 = unidadeRepository.save(new Unidade(c2, "Apto 103", 1)); // Para o Inácio
                 Unidade lote22 = unidadeRepository.save(new Unidade(c2, "Lote 22", 1));
 
                 // ====================================================================

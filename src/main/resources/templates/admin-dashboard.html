@@ -11,9 +11,11 @@
         h1 { color: #1f2d3d; }
         section { background: #fff; border-radius: 12px; padding: 24px; margin-top: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
         section h2 { margin-top: 0; font-size: 16px; color: #374151; }
-        .item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+        .item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0f0f0; gap: 12px; }
         .item:last-child { border-bottom: none; }
         .item a { color: #2563eb; text-decoration: none; font-weight: 600; }
+        .item .direita { display: flex; align-items: center; gap: 12px; }
+        .link-pauta { font-size: 12px; font-weight: 600; color: #2563eb; text-decoration: none; white-space: nowrap; }
         .btn { display: inline-block; background: #2563eb; color: #fff; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 600; margin-top: 12px; }
         .msg { padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 18px; background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
         .muted { color: #9ca3af; font-size: 13px; }
@@ -33,7 +35,7 @@
         <h2>Condomínios</h2>
         <div th:if="${#lists.isEmpty(condominios)}" class="muted">Nenhum condomínio cadastrado.</div>
         <div class="item" th:each="c : ${condominios}">
-            <span th:text="${c.nome}">Nome</span>
+            <a th:href="@{/admin/condominios/{id}(id=${c.id})}" th:text="${c.nome}">Nome</a>
         </div>
         <a class="btn" th:href="@{/admin/condominios/novo}">+ Novo Condomínio</a>
     </section>
@@ -43,7 +45,10 @@
         <div th:if="${#lists.isEmpty(reunioes)}" class="muted">Nenhuma reunião cadastrada.</div>
         <div class="item" th:each="r : ${reunioes}">
             <a th:href="@{/admin/reunioes/{id}(id=${r.id})}" th:text="${r.titulo} + ' — ' + ${r.condominio.nome}">Reunião</a>
-            <span class="muted" th:text="${#temporals.format(r.dataHora, 'dd/MM/yyyy HH:mm')}">data</span>
+            <div class="direita">
+                <a class="link-pauta" th:href="@{/admin/reunioes/{id}(id=${r.id})}">Ver pautas</a>
+                <span class="muted" th:text="${#temporals.format(r.dataHora, 'dd/MM/yyyy HH:mm')}">data</span>
+            </div>
         </div>
         <a class="btn" th:href="@{/admin/reunioes/novo}">+ Nova Reunião</a>
     </section>

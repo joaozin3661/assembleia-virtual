@@ -51,6 +51,14 @@
             📎 <a th:href="${pauta.anexoUrl}" target="_blank">Anexo</a>
         </p>
 
+        <div th:if="${pauta.votacao == null or pauta.votacao.status.name() == 'AGUARDANDO'}" style="margin-bottom: 10px;">
+            <a class="btn" style="background:#6b7280;" th:href="@{/admin/reunioes/{rid}/pautas/{pid}/editar(rid=${reuniao.id},pid=${pauta.id})}">Editar Pauta</a>
+            <form method="post" th:action="@{/admin/reunioes/{rid}/pautas/{pid}/excluir(rid=${reuniao.id},pid=${pauta.id})}"
+                  style="display:inline;" onsubmit="return confirm('Excluir esta pauta?')">
+                <button type="submit" class="btn danger">Excluir Pauta</button>
+            </form>
+        </div>
+
         <div th:if="${pauta.votacao == null}">
             <a class="btn" th:href="@{/admin/pautas/{id}/votacao/novo(id=${pauta.id})}">Configurar Votação</a>
         </div>
@@ -60,7 +68,8 @@
             <span class="muted" th:text="${pauta.votacao.tipoResposta} + ' · ' + ${pauta.votacao.visibilidade} + ' · ' + ${pauta.votacao.duracaoSeg} + 's'"></span>
 
             <div th:if="${pauta.votacao.status.name() == 'AGUARDANDO'}" style="margin-top: 12px;">
-                <form method="post" th:action="@{/admin/votacoes/{id}/iniciar(id=${pauta.votacao.id})}">
+                <a class="btn" style="background:#6b7280;" th:href="@{/admin/pautas/{id}/votacao/novo(id=${pauta.id})}">Editar Votação</a>
+                <form method="post" th:action="@{/admin/votacoes/{id}/iniciar(id=${pauta.votacao.id})}" style="display:inline;">
                     <button type="submit" class="btn">Iniciar</button>
                 </form>
             </div>
@@ -83,6 +92,7 @@
     </div>
 
     <a class="btn-add" th:href="@{/admin/reunioes/{id}/pautas/novo(id=${reuniao.id})}">+ Nova Pauta</a>
+    <a class="btn-add" style="background:#4b5563;" th:href="@{/admin/reunioes/{id}/relatorio(id=${reuniao.id})}">Relatórios e Auditoria</a>
 </main>
 </body>
 </html>

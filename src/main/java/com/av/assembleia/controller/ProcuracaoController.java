@@ -43,16 +43,34 @@ public class ProcuracaoController {
     public String delegarVoto(@RequestParam("unidadeId") Long unidadeId,
                               @RequestParam("reuniaoId") Long reuniaoId,
                               @RequestParam("emailProcurador") String emailProcurador,
+                              @AuthenticationPrincipal UserDetails userDetails,
                               RedirectAttributes attributes) {
+
+        Usuario usuarioLogado = usuarioRepository.findComVinculosByEmail(userDetails.getUsername())
+                .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
+
+        // Só pode delegar quem realmente tem vínculo com a unidade informada
+        boolean donoDaUnidade = usuarioLogado.getVinculos().stream()
+                .anyMatch(v -> v.getUnidade().getId().equals(unidadeId));
+        if (!donoDaUnidade) {
+            attributes.addFlashAttribute("erro", "Você não tem permissão para delegar o voto desta unidade.");
+            return "redirect:/procuradores/novo";
+        }
+
+        Reuniao reuniao = reuniaoRepository.findById(reuniaoId).orElseThrow();
+        Unidade unidade = unidadeRepository.findById(unidadeId).orElseThrow();
+
+        // A unidade precisa pertencer ao mesmo condomínio da reunião
+        if (!unidade.getCondominio().getId().equals(reuniao.getCondominio().getId())) {
+            attributes.addFlashAttribute("erro", "Esta unidade não pertence ao condomínio desta reunião.");
+            return "redirect:/procuradores/novo";
+        }
 
         Usuario procurador = usuarioRepository.findByEmail(emailProcurador).orElse(null);
         if (procurador == null) {
             attributes.addFlashAttribute("erro", "Procurador não encontrado com este e-mail.");
             return "redirect:/procuradores/novo";
         }
-
-        Reuniao reuniao = reuniaoRepository.findById(reuniaoId).orElseThrow();
-        Unidade unidade = unidadeRepository.findById(unidadeId).orElseThrow();
 
         // O construtor agora só recebe as entidades
         Procuracao procuracao = new Procuracao(reuniao, unidade, procurador);

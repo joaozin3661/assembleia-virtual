@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="'Relatório — ' + ${reuniao.titulo}">Relatório e Auditoria</title>
+    <style>
+        body { font-family: -apple-system, "Segoe UI", Arial, sans-serif; background: #f4f5f7; margin: 0; }
+        header { background: #1f2d3d; color: #fff; padding: 16px 32px; display: flex; justify-content: space-between; align-items: center; }
+        header a { color: #93c5fd; text-decoration: none; font-size: 14px; }
+        main { padding: 40px; max-width: 1000px; margin: 0 auto; }
+        h1 { color: #1f2d3d; margin-bottom: 4px; }
+        h2 { color: #111827; font-size: 18px; margin: 32px 0 12px; }
+        .muted { color: #6b7280; font-size: 14px; }
+        .card { background: #fff; border-radius: 12px; padding: 20px; margin-top: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e5e7eb; }
+        th { color: #6b7280; font-weight: 600; background: #f9fafb; }
+        .status { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; margin-bottom: 8px; }
+        .status.AGUARDANDO { background: #fef9c3; color: #854d0e; }
+        .status.ATIVA { background: #dcfce7; color: #166534; }
+        .status.ENCERRADA { background: #e5e7eb; color: #374151; }
+        .status.ANULADA { background: #fee2e2; color: #991b1b; }
+        .btn { display: inline-block; background: #2563eb; color: #fff; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 600; margin-right: 8px; }
+        .btn.secundario { background: #4b5563; }
+        pre.ata { white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 12px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; max-height: 420px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+<header>
+    <strong th:text="'Relatório — ' + ${reuniao.titulo}">Relatório</strong>
+    <a th:href="@{/admin/reunioes/{id}(id=${reuniao.id})}">&larr; Voltar à reunião</a>
+</header>
+<main>
+    <h1 th:text="${reuniao.titulo}">Reunião</h1>
+    <p class="muted">
+        <span th:text="${reuniao.condominio.nome}">Condomínio</span> —
+        <span th:text="${#temporals.format(reuniao.dataHora, 'dd/MM/yyyy HH:mm')}">data</span>
+    </p>
+
+    <div>
+        <a class="btn" th:href="@{/admin/reunioes/{id}/relatorio/ata.txt(id=${reuniao.id})}">Gerar Ata Completa</a>
+        <a class="btn secundario" th:href="@{/admin/reunioes/{id}/relatorio/logs.csv(id=${reuniao.id})}">Exportar Logs</a>
+    </div>
+
+    <h2>Lista de Presença Digital</h2>
+    <div class="card">
+        <table>
+            <thead>
+            <tr><th>Participante</th><th>Entrada</th><th>Saída</th><th>IP</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${presencas}">
+                <td th:text="${p.usuario.nome}">Nome</td>
+                <td th:text="${#temporals.format(p.entrada, 'dd/MM/yyyy HH:mm:ss')}">entrada</td>
+                <td th:text="${p.saida != null ? #temporals.format(p.saida, 'dd/MM/yyyy HH:mm:ss') : 'em andamento'}">saída</td>
+                <td th:text="${p.ip}">ip</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(presencas)}">
+                <td colspan="4" class="muted">Nenhuma entrada registada até o momento.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2>Relatório de Votação por Pauta</h2>
+    <div th:each="pr : ${pautasRelatorio}" class="card">
+        <strong th:text="${pr.pauta.titulo}">Pauta</strong>
+        <div th:if="${pr.votacao != null}">
+            <span class="status" th:classappend="${pr.votacao.status}" th:text="${pr.votacao.status}">STATUS</span>
+            <span class="muted" th:text="${pr.votacao.tipoResposta} + ' · ' + ${pr.votacao.visibilidade}"></span>
+
+            <table style="margin-top: 12px;">
+                <thead>
+                <tr><th>Unidade</th><th>Participante</th><th>Peso</th><th>Opção</th><th>Horário</th><th>IP</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="v : ${pr.votos}">
+                    <td th:text="${v.unidade}">unidade</td>
+                    <td th:text="${v.nomeUsuario}">nome</td>
+                    <td th:text="${v.peso}">peso</td>
+                    <td th:text="${v.opcaoTexto} ?: '(sigiloso)'">opção</td>
+                    <td th:text="${#temporals.format(v.horario, 'dd/MM/yyyy HH:mm:ss')}">horário</td>
+                    <td th:text="${v.ip}">ip</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(pr.votos)}">
+                    <td colspan="6" class="muted">Nenhum voto registado.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p th:if="${pr.votacao == null}" class="muted">Nenhuma votação configurada para esta pauta.</p>
+    </div>
+    <div th:if="${#lists.isEmpty(pautasRelatorio)}" class="muted">Nenhuma pauta cadastrada nesta reunião.</div>
+
+    <h2>Ata Automática (prévia)</h2>
+    <div class="card">
+        <pre class="ata" th:text="${ata}">ata</pre>
+    </div>
+</main>
+</body>
+</html>

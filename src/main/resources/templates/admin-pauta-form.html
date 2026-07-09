@@ -17,10 +17,35 @@
 </head>
 <body>
 <div class="card">
-    <h1>Nova Pauta</h1>
+    <h1 th:text="${pauta != null ? 'Editar Pauta' : 'Nova Pauta'}">Nova Pauta</h1>
     <p class="subtitle" th:text="${reuniao.titulo}">Reunião</p>
 
-    <form method="post" th:action="@{/admin/reunioes/{id}/pautas(id=${reuniao.id})}" enctype="multipart/form-data">
+    <form method="post" enctype="multipart/form-data"
+          th:action="@{/admin/reunioes/{rid}/pautas/{pid}(rid=${reuniao.id},pid=${pauta.id})}"
+          th:if="${pauta != null}">
+        <label for="titulo">Título da Pauta</label>
+        <input type="text" id="titulo" name="titulo" maxlength="200" th:value="${pauta.titulo}" required autofocus>
+
+        <label for="descricao">Descrição</label>
+        <textarea id="descricao" name="descricao" rows="4" th:text="${pauta.descricao}"></textarea>
+
+        <div th:if="${pauta.anexoUrl != null}" style="margin-bottom: 14px; font-size: 13px;">
+            📎 <a th:href="${pauta.anexoUrl}" target="_blank">Anexo atual</a>
+            &nbsp;—&nbsp;
+            <label style="display:inline; font-weight: normal;">
+                <input type="checkbox" name="removerAnexo" value="true" style="width:auto;"> remover
+            </label>
+        </div>
+
+        <label for="anexo">Substituir anexo (PDF/imagem)</label>
+        <input type="file" id="anexo" name="anexo" accept=".pdf,image/*">
+
+        <button type="submit">Salvar Alterações</button>
+    </form>
+
+    <form method="post" enctype="multipart/form-data"
+          th:action="@{/admin/reunioes/{id}/pautas(id=${reuniao.id})}"
+          th:if="${pauta == null}">
         <label for="titulo">Título da Pauta</label>
         <input type="text" id="titulo" name="titulo" maxlength="200" required autofocus>
 

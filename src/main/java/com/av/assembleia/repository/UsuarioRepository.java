@@ -14,6 +14,8 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     @EntityGraph(attributePaths = {"vinculos", "vinculos.unidade", "vinculos.unidade.condominio"})
     Optional<Usuario> findComVinculosByEmail(String email);
 
-
+    // Usado na edição de morador: precisa checar a que condomínio(s) ele está vinculado
+    @EntityGraph(attributePaths = {"vinculos", "vinculos.unidade", "vinculos.unidade.condominio"})
+    Optional<Usuario> findComVinculosById(Long id);
 
 }

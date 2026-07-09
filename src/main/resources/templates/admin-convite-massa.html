@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="'Convite em Massa — ' + ${condominio.nome}">Convite em Massa</title>
+    <style>
+        body { font-family: -apple-system, "Segoe UI", Arial, sans-serif; background: #f4f5f7; margin: 0; }
+        header { background: #1f2d3d; color: #fff; padding: 16px 32px; display: flex; justify-content: space-between; align-items: center; }
+        header a { color: #93c5fd; text-decoration: none; font-size: 14px; }
+        main { padding: 40px; max-width: 700px; margin: 0 auto; }
+        h1 { color: #1f2d3d; margin-bottom: 4px; }
+        section { background: #fff; border-radius: 12px; padding: 24px; margin-top: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .muted { color: #6b7280; font-size: 13px; }
+        code { background: #f3f4f6; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+        pre { background: #f3f4f6; padding: 12px; border-radius: 8px; font-size: 12px; overflow-x: auto; }
+        input[type=file] { margin: 16px 0; display: block; }
+        .btn { background: #2563eb; color: #fff; border: none; padding: 10px 18px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .msg { padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 18px; }
+        .msg.sucesso { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+        .msg.erro { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    </style>
+</head>
+<body>
+<header>
+    <strong th:text="'Convite em Massa — ' + ${condominio.nome}">Convite em Massa</strong>
+    <a th:href="@{/admin/condominios/{id}(id=${condominio.id})}">&larr; Voltar ao condomínio</a>
+</header>
+<main>
+    <div th:if="${sucesso}" class="msg sucesso" th:text="${sucesso}"></div>
+    <div th:if="${erro}" class="msg erro" th:text="${erro}"></div>
+
+    <h1>Importar planilha de participantes</h1>
+    <p class="muted">
+        Envie um arquivo <code>.csv</code> (exportado do Excel/Google Sheets) com o cabeçalho e as colunas abaixo,
+        nessa ordem. O separador pode ser vírgula ou ponto e vírgula.
+    </p>
+
+    <section>
+        <pre>nome,email,unidade,peso
+Maria Souza,maria.souza@email.com,Bloco B - Apto 304,2
+João Lima,joao.lima@email.com,Bloco A - Apto 101,1</pre>
+        <p class="muted">
+            Se a unidade informada ainda não existir neste condomínio, ela será criada automaticamente com o peso indicado.
+            Participantes com e-mail já cadastrado no sistema são ignorados (não duplicam usuário).
+            Para cada novo participante, o sistema gera usuário e senha provisória e envia o convite por e-mail.
+        </p>
+
+        <form method="post" enctype="multipart/form-data" th:action="@{/admin/condominios/{id}/convite-em-massa(id=${condominio.id})}">
+            <input type="file" name="planilha" accept=".csv,text/csv" required>
+            <button class="btn" type="submit">Importar Planilha e Disparar Convites</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

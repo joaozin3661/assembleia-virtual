@@ -28,6 +28,20 @@ public class AuthController {
     public String login() {
         return "login";
     }
+
+    @GetMapping("/recuperar-senha")
+    public String recuperarSenha() {
+        return "recuperar-senha";
+    }
+
+    @PostMapping("/recuperar-senha")
+    public String processarRecuperarSenha(@RequestParam("email") String email, Model model) {
+        // Apenas confirma o recebimento sem revelar se o e-mail existe (evita enumeração de
+        // contas). Não há envio de e-mail nem geração de token — fluxo intencionalmente simples.
+        model.addAttribute("enviado", true);
+        return "recuperar-senha";
+    }
+
     @GetMapping("/")
     public String raiz() {
         // Redireciona quem acessa o localhost:8080 direto para o painel

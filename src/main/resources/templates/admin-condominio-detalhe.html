@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${condominio.nome} + ' — Painel Administrativo'">Condomínio — Painel Administrativo</title>
+    <style>
+        body { font-family: -apple-system, "Segoe UI", Arial, sans-serif; background: #f4f5f7; margin: 0; }
+        header { background: #1f2d3d; color: #fff; padding: 16px 32px; display: flex; justify-content: space-between; align-items: center; }
+        header a { color: #93c5fd; text-decoration: none; font-size: 14px; }
+        main { padding: 40px; max-width: 900px; margin: 0 auto; }
+        h1 { color: #1f2d3d; }
+        section { background: #fff; border-radius: 12px; padding: 24px; margin-top: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        section h2 { margin-top: 0; font-size: 16px; color: #374151; }
+        .item { padding: 14px 0; border-bottom: 1px solid #f0f0f0; }
+        .item:last-child { border-bottom: none; }
+        .muted { color: #9ca3af; font-size: 13px; }
+        .badge { padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+        .badge.inadimplente { background: #fee2e2; color: #b91c1c; }
+        .moradores { font-size: 13px; color: #6b7280; margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+        .morador-linha { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .morador-linha .email { color: #9ca3af; }
+        form.inline { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-top: 16px; }
+        form.inline label { display: flex; flex-direction: column; font-size: 12px; color: #374151; font-weight: 600; gap: 4px; }
+        form.inline input, form.inline select { padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; }
+        form.inline .checkbox { flex-direction: row; align-items: center; gap: 6px; }
+        .edit-unidade { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .edit-unidade input[type=text] { width: 150px; padding: 6px 8px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; }
+        .edit-unidade input[type=number] { width: 70px; padding: 6px 8px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; }
+        .edit-morador { display: flex; gap: 6px; align-items: center; }
+        .edit-morador input[type=text] { width: 140px; padding: 6px 8px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; }
+        .edit-morador select { padding: 6px 8px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; }
+        .btn { background: #2563eb; color: #fff; border: none; padding: 9px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .btn-mini { background: #4b5563; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .btn-mini.danger { background: #dc2626; }
+        .msg { padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 18px; }
+        .msg.sucesso { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+        .msg.erro { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    </style>
+</head>
+<body>
+<header>
+    <strong th:text="${condominio.nome}">Condomínio</strong>
+    <a th:href="@{/admin}">&larr; Voltar ao painel administrativo</a>
+</header>
+<main>
+    <div th:if="${sucesso}" class="msg sucesso" th:text="${sucesso}"></div>
+    <div th:if="${erro}" class="msg erro" th:text="${erro}"></div>
+
+    <h1>Unidades e moradores</h1>
+
+    <section>
+        <h2>Unidades</h2>
+        <div th:if="${#lists.isEmpty(unidades)}" class="muted">Nenhuma unidade cadastrada.</div>
+        <div class="item" th:each="u : ${unidades}">
+            <form class="edit-unidade" method="post" th:action="@{/admin/condominios/{id}/unidades/{uid}(id=${condominio.id},uid=${u.id})}">
+                <input type="text" name="identificacao" th:value="${u.identificacao}" required>
+                <label class="muted">peso
+                    <input type="number" name="peso" th:value="${u.peso}" min="0" required>
+                </label>
+                <label class="muted" style="display:flex; align-items:center; gap:4px;">
+                    <input type="checkbox" name="inadimplente" value="true" th:checked="${u.inadimplente}">
+                    inadimplente
+                </label>
+                <button class="btn-mini" type="submit">Salvar</button>
+            </form>
+
+            <div class="moradores">
+                <span th:if="${#lists.isEmpty(u.vinculos)}" class="muted">Nenhum morador vinculado</span>
+
+                <div class="morador-linha" th:each="v : ${u.vinculos}">
+                    <span class="email" th:text="${v.usuario.email}">email</span>
+                    <form class="edit-morador" method="post" th:action="@{/admin/condominios/{id}/moradores/{uid}(id=${condominio.id},uid=${v.usuario.id})}">
+                        <input type="text" name="nome" th:value="${v.usuario.nome}" required>
+                        <select name="papel">
+                            <option value="MORADOR" th:selected="${v.usuario.papel.name() == 'MORADOR'}">Morador</option>
+                            <option value="ADMIN" th:selected="${v.usuario.papel.name() == 'ADMIN'}">Administrador (síndico)</option>
+                            <option value="CONVIDADO" th:selected="${v.usuario.papel.name() == 'CONVIDADO'}">Convidado</option>
+                        </select>
+                        <button class="btn-mini" type="submit">Salvar</button>
+                    </form>
+                    <form method="post" th:action="@{/admin/condominios/{id}/vinculos/{vid}/excluir(id=${condominio.id},vid=${v.id})}"
+                          onsubmit="return confirm('Remover o vínculo deste morador com esta unidade?')">
+                        <button class="btn-mini danger" type="submit">Remover vínculo</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <form class="inline" method="post" th:action="@{/admin/condominios/{id}/unidades(id=${condominio.id})}">
+            <label>Identificação
+                <input type="text" name="identificacao" placeholder="Ex: Apto 101" required>
+            </label>
+            <label>Peso
+                <input type="number" name="peso" value="1" min="0" required>
+            </label>
+            <label class="checkbox">
+                <input type="checkbox" name="inadimplente" value="true">
+                Inadimplente
+            </label>
+            <button class="btn" type="submit">+ Nova Unidade</button>
+        </form>
+    </section>
+
+    <section>
+        <h2>Cadastrar morador</h2>
+        <p class="muted" th:if="${#lists.isEmpty(unidades)}">Cadastre uma unidade primeiro para poder vincular um morador.</p>
+        <form class="inline" method="post" th:action="@{/admin/condominios/{id}/moradores(id=${condominio.id})}" th:unless="${#lists.isEmpty(unidades)}">
+            <label>Nome
+                <input type="text" name="nome" required>
+            </label>
+            <label>E-mail
+                <input type="email" name="email" required>
+            </label>
+            <label>Senha
+                <input type="text" name="senha" minlength="6" required placeholder="mín. 6 caracteres">
+            </label>
+            <label>Unidade
+                <select name="unidadeId" required>
+                    <option th:each="u : ${unidades}" th:value="${u.id}" th:text="${u.identificacao}"></option>
+                </select>
+            </label>
+            <label>Papel
+                <select name="papel" required>
+                    <option value="MORADOR">Morador</option>
+                    <option value="ADMIN">Administrador (síndico)</option>
+                    <option value="CONVIDADO">Convidado</option>
+                </select>
+            </label>
+            <button class="btn" type="submit">+ Novo Morador</button>
+        </form>
+    </section>
+
+    <section>
+        <h2>Convite em massa</h2>
+        <p class="muted">Importe uma planilha (.csv) com várias pessoas de uma vez.</p>
+        <a class="btn" style="text-decoration:none; display:inline-block;"
+           th:href="@{/admin/condominios/{id}/convite-em-massa(id=${condominio.id})}">Importar Planilha</a>
+    </section>
+</main>
+</body>
+</html>

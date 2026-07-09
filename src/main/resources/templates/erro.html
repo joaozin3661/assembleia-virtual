@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${titulo} + ' — Assembleia Virtual'">Erro — Assembleia Virtual</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, "Segoe UI", Arial, sans-serif;
+            background: #f4f5f7;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+        }
+        .codigo { font-size: 48px; font-weight: 700; color: #d1d5db; margin-bottom: 8px; }
+        h1 { font-size: 20px; color: #1f2d3d; margin-bottom: 12px; }
+        p { color: #6b7280; font-size: 14px; margin-bottom: 28px; }
+        a.btn {
+            display: inline-block;
+            background: #2563eb;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="codigo" th:text="${codigo}">404</div>
+        <h1 th:text="${titulo}">Não encontrado</h1>
+        <p th:text="${mensagem}">O recurso solicitado não existe.</p>
+        <a class="btn" th:href="@{/painel}">Voltar ao painel</a>
+    </div>
+</body>
+</html>

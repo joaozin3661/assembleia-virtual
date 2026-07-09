@@ -15,12 +15,29 @@
             background: transparent; border: 1px solid #4b5563; color: #fff;
             padding: 6px 14px; border-radius: 6px; cursor: pointer;
         }
-        main { padding: 40px; }
-        h1 { color: #1f2d3d; }
+        main { padding: 40px; max-width: 720px; margin: 0 auto; }
+        h1 { color: #1f2d3d; margin-bottom: 4px; }
+        .subtitle { color: #6b7280; font-size: 14px; margin-bottom: 32px; }
         .badge {
             display: inline-block; background: #dbeafe; color: #1e40af;
             padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: 600;
         }
+        .cards {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+        .card {
+            background: #fff; border-radius: 12px; padding: 24px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+            text-decoration: none; color: inherit;
+            display: flex; flex-direction: column; gap: 6px;
+        }
+        .card:hover { box-shadow: 0 2px 14px rgba(0,0,0,0.12); }
+        .card .icone { font-size: 28px; }
+        .card .titulo { font-weight: 700; color: #1f2d3d; font-size: 16px; }
+        .card .desc { color: #6b7280; font-size: 13px; }
+        .card.admin { background: #1f2d3d; }
+        .card.admin .titulo, .card.admin .desc { color: #fff; }
     </style>
 </head>
 <body>
@@ -38,18 +55,28 @@
 </header>
     <main>
         <h1>Bem-vindo!</h1>
-        <p>
-            Você está logado como
-            <span sec:authentication="name">usuario@exemplo.com</span>
-            — papel:
-            <span class="badge" sec:authentication="authorities">ROLE_ADMIN</span>
+        <p class="subtitle">
+            Logado como <span sec:authentication="name">usuario@exemplo.com</span>
+            — <span class="badge" sec:authentication="authorities">ROLE_ADMIN</span>
         </p>
-        <p style="margin-top:20px;color:#6b7280;">
-            Este é um painel temporário. As próximas telas (reuniões, pautas, votação) virão aqui.
-        </p>
-        <p sec:authorize="hasRole('ADMIN')" style="margin-top:20px;">
-            <a th:href="@{/admin}" style="color:#2563eb;font-weight:600;text-decoration:none;">Ir para o Painel Administrativo &rarr;</a>
-        </p>
+
+        <div class="cards">
+            <a class="card" th:href="@{/reunioes}">
+                <span class="icone">🗓️</span>
+                <span class="titulo">Reuniões</span>
+                <span class="desc">Ver reuniões agendadas, ativas e encerradas do seu condomínio</span>
+            </a>
+            <a class="card" th:href="@{/procuradores/novo}">
+                <span class="icone">🗳️</span>
+                <span class="titulo">Delegar voto</span>
+                <span class="desc">Repassar o voto da sua unidade a um procurador</span>
+            </a>
+            <a class="card admin" th:href="@{/admin}" sec:authorize="hasRole('ADMIN')">
+                <span class="icone">⚙️</span>
+                <span class="titulo">Painel Administrativo</span>
+                <span class="desc">Gerenciar condomínios, reuniões, pautas e votações</span>
+            </a>
+        </div>
     </main>
 </body>
 </html>

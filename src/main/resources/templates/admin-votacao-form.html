@@ -25,7 +25,7 @@
 </head>
 <body>
 <div class="card">
-    <h1>Configurar Votação</h1>
+    <h1 th:text="${pauta.votacao != null ? 'Editar Votação' : 'Configurar Votação'}">Configurar Votação</h1>
     <p class="subtitle" th:text="${pauta.titulo}">Pauta</p>
 
     <div th:if="${erro}" class="msg error" th:text="${erro}"></div>
@@ -33,30 +33,39 @@
     <form id="form-votacao" method="post" th:action="@{/admin/pautas/{id}/votacao(id=${pauta.id})}">
         <label for="tipoResposta">Tipo de Resposta</label>
         <select id="tipoResposta" name="tipoResposta" onchange="atualizarOpcoes()">
-            <option value="SIM_NAO_ABSTENCAO">Sim / Não / Abstenção</option>
-            <option value="MULTIPLA_ESCOLHA">Múltipla escolha</option>
-            <option value="ELEICAO_NOMES">Eleição de nomes</option>
+            <option value="SIM_NAO_ABSTENCAO" th:selected="${pauta.votacao == null or pauta.votacao.tipoResposta.name() == 'SIM_NAO_ABSTENCAO'}">Sim / Não / Abstenção</option>
+            <option value="MULTIPLA_ESCOLHA" th:selected="${pauta.votacao != null and pauta.votacao.tipoResposta.name() == 'MULTIPLA_ESCOLHA'}">Múltipla escolha</option>
+            <option value="ELEICAO_NOMES" th:selected="${pauta.votacao != null and pauta.votacao.tipoResposta.name() == 'ELEICAO_NOMES'}">Eleição de nomes</option>
         </select>
 
         <label for="visibilidade">Visibilidade</label>
         <select id="visibilidade" name="visibilidade">
-            <option value="ABERTA">Aberta (nominal)</option>
-            <option value="FECHADA">Fechada (sigilosa)</option>
+            <option value="ABERTA" th:selected="${pauta.votacao == null or pauta.votacao.visibilidade.name() == 'ABERTA'}">Aberta (nominal)</option>
+            <option value="FECHADA" th:selected="${pauta.votacao != null and pauta.votacao.visibilidade.name() == 'FECHADA'}">Fechada (sigilosa)</option>
         </select>
 
         <label for="duracaoMin">Tempo da Votação (minutos)</label>
-        <input type="number" id="duracaoMin" name="duracaoMin" min="1" value="5" required>
+        <input type="number" id="duracaoMin" name="duracaoMin" min="1"
+               th:value="${pauta.votacao != null ? pauta.votacao.duracaoSeg / 60 : 5}" required>
 
         <div id="opcoes-container">
             <label>Opções de Voto</label>
-            <div class="opcao-row">
-                <input type="text" name="opcoes" placeholder="Opção 1">
-                <button type="button" onclick="removerOpcao(this)">✕</button>
-            </div>
-            <div class="opcao-row">
-                <input type="text" name="opcoes" placeholder="Opção 2">
-                <button type="button" onclick="removerOpcao(this)">✕</button>
-            </div>
+            <th:block th:if="${pauta.votacao != null and not #lists.isEmpty(pauta.votacao.opcoes)}">
+                <div class="opcao-row" th:each="o : ${pauta.votacao.opcoes}">
+                    <input type="text" name="opcoes" th:value="${o.texto}">
+                    <button type="button" onclick="removerOpcao(this)">✕</button>
+                </div>
+            </th:block>
+            <th:block th:if="${pauta.votacao == null or #lists.isEmpty(pauta.votacao.opcoes)}">
+                <div class="opcao-row">
+                    <input type="text" name="opcoes" placeholder="Opção 1">
+                    <button type="button" onclick="removerOpcao(this)">✕</button>
+                </div>
+                <div class="opcao-row">
+                    <input type="text" name="opcoes" placeholder="Opção 2">
+                    <button type="button" onclick="removerOpcao(this)">✕</button>
+                </div>
+            </th:block>
         </div>
         <button type="button" id="add-opcao" onclick="adicionarOpcao()">+ Adicionar opção</button>
 
